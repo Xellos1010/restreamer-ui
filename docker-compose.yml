@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  restreamer-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - REACT_APP_CORE_ADDRESS=http://${CORE_IP}:${CORE_PORT}
+      - CHOKIDAR_USEPOLLING=true
+    command: yarn start
+    networks:
+      - restreamer-network
+
+networks:
+  restreamer-network:
+    driver: bridge 

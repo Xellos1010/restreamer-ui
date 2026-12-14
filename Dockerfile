@@ -1,25 +1,16 @@
-ARG NODE_IMAGE=node:21-alpine3.20
-ARG CADDY_IMAGE=caddy:2.8.4-alpine
+FROM node:18-alpine
 
-FROM $NODE_IMAGE AS builder
+WORKDIR /app
 
-ENV PUBLIC_URL="./"
+# Install dependencies
+COPY package.json yarn.lock ./
+RUN yarn install
 
-COPY . /ui
+# Copy source code
+COPY . .
 
-WORKDIR /ui
-
-RUN cd /ui && \
-	yarn install && \
-	yarn build
-
-FROM $CADDY_IMAGE
-
-COPY --from=builder /ui/build /ui/build
-COPY --from=builder /ui/Caddyfile /ui/Caddyfile
-
-WORKDIR /ui
-
+# Expose port
 EXPOSE 3000
 
-CMD [ "caddy", "run", "--config", "/ui/Caddyfile" ]
+# Start development server
+CMD ["yarn", "start"]
